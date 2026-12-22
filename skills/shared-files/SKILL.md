@@ -11,7 +11,17 @@ Adds to `readme`, `dependency-updates`, `checks`, `agents-md`, `repo-files`, `gi
 ## New repository
 
 - Start from `scaffold` and take later changes from there.
-- License of a larger SaaS tool: Elastic-2.0. Of a personal site: all rights reserved. Of most others: Apache-2.0.
+- License of a larger SaaS tool: Elastic-2.0. Of a personal site: section "Personal site". Of a business site: all rights reserved. Of most others: Apache-2.0.
+
+## Personal site
+
+- Code: Apache-2.0. Content: all rights reserved. Content is texts (also legal), pictures, personal data and logos (also drawn in code).
+- `LICENSE`: unchanged Apache-2.0 text.
+- `NOTICE`: copyright line, "All rights reserved", every content path. No other content license file.
+- README license section: code Apache-2.0, content reserved, links to `LICENSE` and `NOTICE`. Badge: Apache-2.0.
+- A file with code and content is content. Where simple, move the content out.
+- Content in a type `scripts/license_files.py` covers: no SPDX line, path in `EXEMPT_PATHS` with reason.
+- Image with content: license label `Apache-2.0 AND LicenseRef-Proprietary`.
 
 ## Where shared things live
 
