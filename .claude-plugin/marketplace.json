@@ -1,0 +1,15 @@
+{
+  "name": "skills-ostendorf-cloud",
+  "owner": {
+    "name": "ostendorf-cloud"
+  },
+  "metadata": {
+    "description": "Rules for the repositories and services of ostendorf-cloud"
+  },
+  "plugins": [
+    {
+      "name": "skills-ostendorf-cloud",
+      "source": "./"
+    }
+  ]
+}

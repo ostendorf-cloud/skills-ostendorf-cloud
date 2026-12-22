@@ -1,0 +1,9 @@
+{
+  "name": "skills-ostendorf-cloud",
+  "description": "The rules for the repositories and services of ostendorf-cloud that need the owner's own tools and files",
+  "author": {
+    "name": "ostendorf-cloud"
+  },
+  "repository": "https://github.com/ostendorf-cloud/skills-ostendorf-cloud",
+  "license": "Apache-2.0"
+}
