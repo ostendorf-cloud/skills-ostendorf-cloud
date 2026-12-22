@@ -1,0 +1,34 @@
+{
+  "template": "https://github.com/ostendorf-cloud/scaffold",
+  "tag": "dev",
+  "variant": "collection",
+  "parameters": {
+    "name": "skills-ostendorf-cloud",
+    "owner": "ostendorf-cloud",
+    "domain": "skills-ostendorf-cloud.ostendorf.cloud",
+    "license": "apache-2.0",
+    "visibility": "public",
+    "homebrew": "no"
+  },
+  "files": {
+    ".claude/settings.json": "7225359a3cebe9ac3a69b76b68f073902a157b7d8f28343c9e7ed16e5e21f929",
+    ".editorconfig": "71589501b7a5dd84d122c08a34d94001034ec89843a90e2e790a65087c8a4fcc",
+    ".github/workflows/check.yaml": "eb04cabee5166ea05966a742e79462ad2c11c247143b03980dc52729d5e81fd6",
+    ".github/workflows/codeql.yaml": "498e09545cc999a2d230c32030ecdb29b895362f626e903f9ef8ad0d2ee9dacb",
+    ".github/workflows/release.yaml": "88849dd67bf15780c854f917e0dd50e07f4e618eb48b99518a189c9b39eaacff",
+    ".github/workflows/scorecard.yaml": "703b05f4770ba99f74436abea4f8abdfe656b733ce8508946051cad0d1e70fd5",
+    "hooks/git/commit-msg": "95a34102e3078a967e3196aaf5b75e62cc462aeddad5eed7f206f8961def9d94",
+    "renovate.json": "1aa5c14c35ca4e8ee1e420e4ce6ba21101c84d53fd671c0f82386101c0855df0",
+    "scripts/affected_checks.py": "7a04704ddb555d404ead02eabdcc322839b1083360dadd8133a233ff1823a28e",
+    "scripts/check_commit_signatures.py": "3000868ff4b2a18165fd6c7174933d0a1c37d0fae8ba85d46331c664147f8408",
+    "scripts/check_commits.py": "74bf4acc3e6f3d546a215c6619c5eb5a0412b782bdf99a77afc8205309a9c6d9",
+    "scripts/check_license_headers.py": "d7339c15bd2e8e56149ac786d69ab3872a5815ad4a38826b7ee732ac6e75c3b0",
+    "scripts/check_license_spdx.py": "381c06058b0cc75940792b4c9dc14f9c3da60c071eb83aad3d580e405e16c991",
+    "scripts/check_renovate_config.py": "3e210afa919abf31e4c212526a4bb4f1e3046a85a02d5a9135f33202e630ec68",
+    "scripts/check_spelling.py": "eed795ba52e5f03d0ecb023b96790d0db02f794ef1313f4733724dc0f92ae723",
+    "scripts/check_wording.py": "da37567462b73be97a6f091f96856fdb672226a9a047ef140ca14f44ee386271",
+    "scripts/commit_msg.py": "61cb07b1b37c51606b3df3190354f23b518ce0a5c7d564ea4373c71e571f3c69",
+    "scripts/license_files.py": "ac093f33d16f9d6ce9ce421841516f859595edcfa9197d9db87e74e0e4f9b35f",
+    "scripts/sync_template.py": "bc9a8ba84b8ee3d6db3059368d63d2063352f17af05cde3182e95bd5f2ef05ed"
+  }
+}
