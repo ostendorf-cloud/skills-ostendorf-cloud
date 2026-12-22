@@ -12,3 +12,13 @@ license: Apache-2.0
 - Public code may live on GitHub.
 - Data that lives only in a Hetzner bucket is mirrored between Nuremberg and Falkenstein. Reason: the buckets fail now and then.
 - A bucket that only holds a backup may stay in one region.
+
+## Backups
+
+- Everything has a backup at two places.
+- A service at home: on the NAS, which copies to the Storage Box at Hetzner.
+- A service at Hetzner: in a bucket there and on the NAS.
+
+## Apart from the rest
+
+- Uptime Kuma and the mail server run at Hetzner, apart from everything else. Reason: the mail server must always be reachable and must not depend on the rest.
