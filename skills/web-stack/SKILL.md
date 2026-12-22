@@ -6,11 +6,12 @@ license: Apache-2.0
 
 # web-stack
 
-Adds to `ui-components`, `container-images`, `nuxt`, `website` and `duxt` of the plugin `ostendorf-cloud-skills`.
+Adds to `ui-components`, `container-images`, `nuxt`, `website`, `duxt` and `statistics` of the plugin `ostendorf-cloud-skills`.
 
 - The shared UI library of every web app is `ui`.
 - Static frontends run on `static-server`.
-- Every website collects statistics, in Umami for now. This wins over a ban on tracking in `website` and `duxt`.
+- Every website collects statistics. This wins over a ban on tracking in `website` and `duxt`.
+- How they are wired is in `statistics`. The tool is not chosen yet: ask the owner.
 - Imprint and privacy link to the central legal site.
 
 ## Never
