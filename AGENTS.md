@@ -1,6 +1,8 @@
 # skills-ostendorf-cloud
 
-Fill in one sentence about the repository. The conventions come from the skills plugin `ostendorf-cloud-skills`, which `.claude/settings.json` enables. This file holds only what is specific to this repository.
+The skills apply and are not repeated here.
+
+A Claude Code plugin with the rules that need the owner's own tools and files. The general rules are in the plugin `ostendorf-cloud-skills`, which `.claude/settings.json` enables.
 
 ## Commands
 
@@ -8,11 +10,22 @@ Fill in one sentence about the repository. The conventions come from the skills 
 - `task check`: every check, in parallel. `task --list` names them, one `check:<name>` each.
 - `task fmt`: format the Python code.
 - `task gitignore:sync`: render the managed region of the `.gitignore` again.
+- `claude plugin validate .`: check the two files in `.claude-plugin/` and list the skills.
 
 ## Rules
 
-- The repository was made from the variant `collection` of the template `skills-ostendorf-cloud`. `.skills-ostendorf-cloud.json` records the tag and a hash of every file that the template keeps up to date.
+- A skill is `skills/<name>/SKILL.md`. Claude Code finds it there, `plugin.json` has no list.
+- Only the owner adds a rule. A rule that works for anyone goes to the repository `skills`.
+- A skill names the general skill it adds to and does not repeat it.
+- The repository is public: no secret, address, host or bucket name.
+- The repository was made from the variant `collection` of the template `scaffold`. `.scaffold.json` records the tag and a hash of every file that the template keeps up to date.
 - `python scripts/sync_template.py` shows what a newer tag of the template changes. `--apply` writes it. A managed file that you changed is reported and kept.
 - Every script is Python, standard library only, with a test in `tests/`.
 - CI runs one job per check on `ubuntu-latest`. A new check is a task, a job and an entry in `.github/affected-checks.json`.
 - No `CHANGELOG.md`: release-me writes it.
+
+## Deviations from the skills
+
+- `write-skill`: a skill here may name the owner's organization, repositories and providers, because the rules are about them.
+- `write-skill`: the rule on mirrored buckets has its reason in the same line, because the owner asked to keep it.
+- `write-skill`: no group directories and no list in `plugin.json`, because the skills are few.
