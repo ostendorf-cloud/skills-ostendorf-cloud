@@ -1,0 +1,36 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- if .Values.networkPolicyEnabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "skills-ostendorf-cloud.fullname" . }}
+  labels:
+    {{- include "skills-ostendorf-cloud.labels" (dict "root" .) | nindent 4 }}
+  {{- with include "skills-ostendorf-cloud.annotations" (dict "root" .) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "skills-ostendorf-cloud.selectorLabels" . | nindent 6 }}
+  # The server makes no outbound call, so only ingress is restricted.
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: http
+          protocol: TCP
+      {{- with .Values.networkPolicyIngressFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- /* The test pod of `helm test` requests the Service, so it may reach the site port. */}}
+    - ports:
+        - port: http
+          protocol: TCP
+      from:
+        - podSelector:
+            matchLabels:
+              {{- include "skills-ostendorf-cloud.testSelectorLabels" . | nindent 14 }}
+{{- end }}

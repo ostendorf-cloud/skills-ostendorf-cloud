@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: the test pod requests the Service
+templates:
+  - templates/tests/test-health.yaml
+tests:
+  - it: is a hook of helm test that runs once and carries the component that a network policy lets through
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-skills-ostendorf-cloud-test
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: test
+      - equal:
+          path: spec.restartPolicy
+          value: Never
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: test
+  - it: does not carry the selector labels of the site
+    asserts:
+      - notEqual:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: docs
+  - it: uses the test image of the values, pinned by digest
+    asserts:
+      - equal:
+          path: spec.containers[0].image
+          value: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+  - it: takes another test image from the values
+    set:
+      testImage.repository: registry.example.com/tools/curl
+      testImage.tag: "9.0.0"
+      testImage.digest: ""
+    asserts:
+      - equal:
+          path: spec.containers[0].image
+          value: registry.example.com/tools/curl:9.0.0
+  - it: rejects a test image digest that is no digest
+    set:
+      testImage.digest: latest
+    asserts:
+      - failedTemplate: {}
+  - it: requests the Service by its name
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'base="http://RELEASE-NAME-skills-ostendorf-cloud:3000"'
+  - it: asks for the health path, the start page and the security headers, and expects 200
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: '"\$base/healthz"'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'for path in /healthz "/"'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: '\*" 200"\*\) ;;'
+      - matchRegex:
+          path: spec.containers[0].args[0]
+          pattern: 'content-security-policy x-content-type-options referrer-policy cross-origin-opener-policy'
+  - it: sets the fixed contexts while the hardening is on
+    asserts:
+      - equal:
+          path: spec.securityContext.runAsUser
+          value: 65532
+      - equal:
+          path: spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+  - it: follows the contexts of the operator when the hardening is off
+    values:
+      - ../ci/hardening-off-values.yaml
+    asserts:
+      - equal:
+          path: spec.securityContext.fsGroup
+          value: 1000
+      - isNull:
+          path: spec.containers[0].securityContext.readOnlyRootFilesystem

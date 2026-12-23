@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: settings of the site
+templates:
+  - deployment.yaml
+tests:
+  - it: sets the legal links always, also empty
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_IMPRINT_URL
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_URL
+            value: ""
+
+  - it: passes the legal addresses to the site
+    set:
+      imprintUrl: https://example.com/imprint
+      privacyUrl: https://example.com/privacy
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_IMPRINT_URL
+            value: https://example.com/imprint
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_URL
+            value: https://example.com/privacy
+
+  - it: rejects an address that is no http address
+    set:
+      imprintUrl: javascript:alert(1)
+    asserts:
+      - failedTemplate: {}
+
+  - it: passes the public address and drops a trailing slash
+    set:
+      publicUrl: https://docs.example.com/
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: https://docs.example.com
+
+  - it: builds the public address from host and TLS secret
+    set:
+      ingressHost: docs.example.com
+      ingressTlsSecret: tls
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: https://docs.example.com
+
+  - it: builds an http address without a TLS secret
+    set:
+      ingressHost: docs.example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: http://docs.example.com
+
+  - it: leaves the public address to the image without a host
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_PUBLIC_URL
+            value: ""
+
+  - it: sets the TLS proxy flag and the log level
+    set:
+      behindTlsProxy: true
+      logLevel: debug
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_BEHIND_TLS_PROXY
+            value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_LOG_LEVEL
+            value: debug
+
+  - it: probes the health path on the http port
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /healthz
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /healthz
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 3000

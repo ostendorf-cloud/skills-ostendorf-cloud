@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: the standard values
+templates:
+  - deployment.yaml
+  - service.yaml
+  - serviceaccount.yaml
+tests:
+  - it: puts the additional labels and annotations on every resource and keeps the selectors
+    set:
+      additionalLabels:
+        team: docs
+        app.kubernetes.io/component: other
+      additionalAnnotations:
+        example.com/owner: docs
+    asserts:
+      - equal:
+          path: metadata.labels.team
+          value: docs
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: docs
+      - equal:
+          path: metadata.annotations["example.com/owner"]
+          value: docs
+
+  - it: puts the pod labels and annotations on the pod only
+    template: deployment.yaml
+    set:
+      podLabels:
+        tier: web
+      podAnnotations:
+        example.com/pod: docs
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.tier
+          value: web
+      - equal:
+          path: spec.template.metadata.annotations["example.com/pod"]
+          value: docs
+      - isNull:
+          path: metadata.labels.tier
+      - isNull:
+          path: spec.selector.matchLabels.tier
+
+  - it: drains before it stops and gets 30 seconds more
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds
+          value: 5
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 35
+
+  - it: has no sleep with a drain delay of zero
+    template: deployment.yaml
+    set:
+      shutdownDrainSeconds: 0
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].lifecycle
+
+  - it: creates no ServiceAccount and uses the named one
+    set:
+      serviceAccountCreate: false
+      serviceAccountName: existing
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: serviceaccount.yaml
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: existing
+        template: deployment.yaml

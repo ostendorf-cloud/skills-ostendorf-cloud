@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: the image
+templates:
+  - deployment.yaml
+chart:
+  appVersion: 1.2.3
+tests:
+  - it: uses the app version as the tag by default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/skills-ostendorf-cloud-docs:1.2.3
+
+  - it: takes a tag of the values
+    set:
+      imageTag: "9.9.9"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/skills-ostendorf-cloud-docs:9.9.9
+
+  - it: lets the digest win over the tag
+    set:
+      imageTag: "9.9.9"
+      imageDigest: sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/ostendorf-cloud/skills-ostendorf-cloud-docs@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+
+  - it: rejects a digest that is no digest
+    set:
+      imageDigest: latest
+    asserts:
+      - failedTemplate: {}

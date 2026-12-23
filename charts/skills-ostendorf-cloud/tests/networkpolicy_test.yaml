@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: the network policy
+templates:
+  - networkpolicy.yaml
+tests:
+  - it: is off by default
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: restricts ingress only
+    set:
+      networkPolicyEnabled: true
+      networkPolicyIngressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress]
+      - notExists:
+          path: spec.egress
+  - it: lets the sources of the values reach the http port
+    set:
+      networkPolicyEnabled: true
+      networkPolicyIngressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+    asserts:
+      - equal:
+          path: spec.ingress[0].ports[0].port
+          value: http
+      - equal:
+          path: spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+          value: ingress
+  - it: lets every source reach the http port when no source is set
+    set:
+      networkPolicyEnabled: true
+    asserts:
+      - notExists:
+          path: spec.ingress[0].from
+  - it: lets the test pod of helm test through
+    set:
+      networkPolicyEnabled: true
+    asserts:
+      - equal:
+          path: spec.ingress[1].from[0].podSelector.matchLabels["app.kubernetes.io/component"]
+          value: test
+  - it: selects the pods of the site
+    set:
+      networkPolicyEnabled: true
+    asserts:
+      - equal:
+          path: spec.podSelector.matchLabels["app.kubernetes.io/component"]
+          value: docs

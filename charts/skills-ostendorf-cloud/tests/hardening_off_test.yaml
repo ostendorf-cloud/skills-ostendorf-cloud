@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: the hardening switch
+templates:
+  - deployment.yaml
+tests:
+  - it: sets no security context of its own when the hardening is off
+    set:
+      hardeningEnabled: false
+    asserts:
+      - isNull:
+          path: spec.template.spec.securityContext
+      - isNull:
+          path: spec.template.spec.containers[0].securityContext
+
+  - it: takes the contexts of the operator when the hardening is off
+    set:
+      hardeningEnabled: false
+      podSecurityContext:
+        runAsUser: 1000
+        fsGroup: 1000
+      securityContext:
+        readOnlyRootFilesystem: false
+        allowPrivilegeEscalation: false
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsUser: 1000
+            fsGroup: 1000
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            readOnlyRootFilesystem: false
+            allowPrivilegeEscalation: false
+
+  - it: renders the off state of the values file for CI
+    values:
+      - ../ci/hardening-off-values.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 1000
+      - isNull:
+          path: spec.template.spec.securityContext.runAsNonRoot
+
+  - it: rejects a hardening value that is no boolean
+    set:
+      hardeningEnabled: "no"
+    asserts:
+      - failedTemplate: {}
