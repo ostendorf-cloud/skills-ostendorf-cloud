@@ -137,7 +137,8 @@
     ".github/workflows/**",
     "build/**",
     "charts/**",
-    "skills/**"
+    "skills/**",
+    "renovate.json"
   ],
   "seo": [
     "docs/**",
