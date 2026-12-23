@@ -14,7 +14,13 @@ task setup
 task check
 ```
 
+Some checks need a container engine: `image` and `chart-install`. Set `ENGINE=docker` when you have Docker instead of Podman.
+
 `task --list` names every check. CI runs one job per check, named like the check, and each job runs the task of that name. A job is skipped when no changed file can affect it: the map is in `.github/affected-checks.json`. Every check runs when the job `affected` fails.
+
+## Skills and documentation
+
+Run `task catalog` after a change to a skill: the catalog pages in `docs/` are generated. `task dev:docs` starts the documentation site on `127.0.0.1:3100`.
 
 ## Commits and pull requests
 
