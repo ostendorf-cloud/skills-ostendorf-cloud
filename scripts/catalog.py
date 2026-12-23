@@ -138,8 +138,10 @@ def render(root: Path) -> dict[Path, str]:
     files: dict[Path, str] = {}
     for language, folder in zip(TEXTS, FOLDERS, strict=True):
         files[folder / ".navigation.yml"] = render_navigation(language)
+        # The site sorts the file names as text, so the numbers need one width.
+        width = max(2, len(str(len(skills))))
         for number, skill in enumerate(skills, start=1):
-            files[folder / f"{number}.{skill.name}.md"] = render_page(language, skill)
+            files[folder / f"{number:0{width}d}.{skill.name}.md"] = render_page(language, skill)
     return files
 
 

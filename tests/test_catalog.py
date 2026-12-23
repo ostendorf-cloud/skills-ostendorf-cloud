@@ -42,14 +42,14 @@ class Catalog(unittest.TestCase):
 
     def test_writes_sorted_pages_in_both_languages(self) -> None:
         catalog.write(self.root)
-        want = [".navigation.yml", "1.alpha.md", "2.beta.md"]
+        want = [".navigation.yml", "01.alpha.md", "02.beta.md"]
         self.assertEqual(pages(self.root, "docs"), want)
         self.assertEqual(pages(self.root, "docs/de"), want)
         self.assertEqual(catalog.check(self.root), [])
 
     def test_a_page_holds_the_full_text_without_the_top_heading(self) -> None:
         catalog.write(self.root)
-        for path in ("docs/02.catalog/1.alpha.md", "docs/de/02.catalog/1.alpha.md"):
+        for path in ("docs/02.catalog/01.alpha.md", "docs/de/02.catalog/01.alpha.md"):
             text = self.read(path)
             self.assertIn("Adds to `releases`.\n\n## Never\n\n- A thing.\n", text)
             self.assertNotIn("\n# alpha\n", text)
@@ -59,14 +59,14 @@ class Catalog(unittest.TestCase):
 
     def test_a_description_with_a_colon_and_quotes_is_quoted(self) -> None:
         catalog.write(self.root)
-        line = self.read("docs/02.catalog/1.alpha.md").splitlines()[2]
+        line = self.read("docs/02.catalog/01.alpha.md").splitlines()[2]
         key, _, value = line.partition(": ")
         self.assertEqual(key, "description")
         self.assertEqual(json.loads(value), DESCRIPTION)
 
     def test_the_german_page_says_that_the_text_is_english(self) -> None:
         catalog.write(self.root)
-        text = self.read("docs/de/02.catalog/1.alpha.md")
+        text = self.read("docs/de/02.catalog/01.alpha.md")
         self.assertIn("englische Original", text)
         self.assertIn(DESCRIPTION, text)
 
@@ -90,18 +90,29 @@ class Catalog(unittest.TestCase):
         catalog.write(self.root)
         (self.root / "skills" / "beta" / "SKILL.md").unlink()
         problems = catalog.check(self.root)
-        self.assertIn("docs/02.catalog/2.beta.md: not generated, remove it", problems)
+        self.assertIn("docs/02.catalog/02.beta.md: not generated, remove it", problems)
         catalog.write(self.root)
         self.assertEqual(catalog.check(self.root), [])
-        self.assertEqual(pages(self.root, "docs"), [".navigation.yml", "1.alpha.md"])
+        self.assertEqual(pages(self.root, "docs"), [".navigation.yml", "01.alpha.md"])
 
     def test_a_missing_page_fails(self) -> None:
         catalog.write(self.root)
-        (self.root / "docs" / "02.catalog" / "1.alpha.md").unlink()
+        (self.root / "docs" / "02.catalog" / "01.alpha.md").unlink()
         self.assertEqual(
             catalog.check(self.root),
-            ["docs/02.catalog/1.alpha.md: missing, run: task catalog"],
+            ["docs/02.catalog/01.alpha.md: missing, run: task catalog"],
         )
+
+
+class ManySkills(unittest.TestCase):
+    def test_the_file_names_of_more_than_nine_pages_sort_like_the_skill_names(self) -> None:
+        names = [f"skill-{letter}" for letter in "abcdefghijk"]
+        with tempfile.TemporaryDirectory() as temp:
+            for name in names:
+                skill(Path(temp), name)
+            catalog.write(Path(temp))
+            found = [name for name in pages(Path(temp), "docs") if name.endswith(".md")]
+        self.assertEqual([name.split(".")[1] for name in found], names)
 
 
 class NoSkill(unittest.TestCase):
