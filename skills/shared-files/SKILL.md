@@ -11,9 +11,9 @@ Adds to `readme`, `dependency-updates`, `checks`, `agents-md`, `repo-files`, `gi
 ## New repository
 
 - Start from `scaffold` and take later changes from there.
-- License of a larger SaaS tool: Elastic-2.0. Of a personal site: section "Personal site". Of a business site: all rights reserved. Of most others: Apache-2.0.
+- License of a larger SaaS tool: Elastic-2.0. Of every website: section "Website". Of most others: Apache-2.0.
 
-## Personal site
+## Website
 
 - Code: Apache-2.0. Content: all rights reserved. Content is texts (also legal), pictures, personal data and logos (also drawn in code).
 - `LICENSE`: unchanged Apache-2.0 text.
