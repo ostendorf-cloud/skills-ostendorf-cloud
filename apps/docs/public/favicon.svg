@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="skills-ostendorf-cloud">
+  <rect width="32" height="32" rx="7" fill="#b61537"/>
+  <g transform="translate(3.2 3.2) scale(0.8)" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16" cy="10" r="6"/>
+    <path d="M5 28a11 9 0 0 1 22 0"/>
+  </g>
+</svg>
