@@ -90,3 +90,11 @@ tests:
       - equal:
           path: automountServiceAccountToken
           value: false
+  - it: turns the dots of a release name into dashes, which a Service name needs
+    template: service.yaml
+    release:
+      name: docs.example
+    asserts:
+      - equal:
+          path: metadata.name
+          value: docs-example-skills-ostendorf-cloud
