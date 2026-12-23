@@ -1,6 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 version: "3"
 
+vars:
+  # The container engine. Override it from the environment, for example ENGINE=docker.
+  ENGINE: '{{.ENGINE | default "podman"}}'
+  # Written into the labels of the image that the tasks build.
+  VERSION: '{{.VERSION | default "dev"}}'
+  REVISION:
+    sh: git rev-parse --short=12 HEAD 2>/dev/null || echo unknown
+  DOCS: pnpm --filter @skills-ostendorf-cloud/docs exec
+
 tasks:
   setup:
     desc: Install the pinned tools and switch on the git hooks
@@ -14,15 +23,29 @@ tasks:
     desc: Every check, in parallel
     deps:
       - check:agents-md
+      - check:catalog
+      - check:chart-docs
+      - check:chart-install
+      - check:chart-kubeconform
+      - check:chart-lint
+      - check:chart-unittest
       - check:commit-signatures
       - check:commit-signoff
       - check:commit-subjects
+      - check:docs-build
+      - check:docs-i18n
+      - check:docs-lint
+      - check:docs-links
+      - check:docs-test
+      - check:docs-typecheck
       - check:gitignore
+      - check:image
       - check:license-headers
       - check:license-spdx
       - check:renovate-config
       - check:scripts-lint
       - check:scripts-test
+      - check:seo
       - check:spelling
       - check:wording
 
@@ -30,6 +53,47 @@ tasks:
     desc: The root has an AGENTS.md and a CLAUDE.md that is only @AGENTS.md, every CLAUDE.md has an AGENTS.md beside it and no AGENTS.md has more than 400 words
     cmds:
       - python scripts/check_agents_md.py
+
+  check:catalog:
+    desc: The catalog pages of the documentation are what the script writes from the skills
+    cmds:
+      - python scripts/catalog.py check
+
+  check:chart-docs:
+    desc: Fails when the README of the chart is not the one helm-docs writes
+    vars:
+      TMP:
+        sh: mktemp -d
+    cmds:
+      - defer: rm -rf "{{.TMP}}"
+      - helm-docs --chart-search-root charts --log-level error --dry-run > "{{.TMP}}/README.md"
+      - git diff --no-index --exit-code -- charts/skills-ostendorf-cloud/README.md "{{.TMP}}/README.md"
+
+  check:chart-install:
+    desc: Installs the chart into a throwaway k3s cluster in a container, with the NetworkPolicy controller on and the image built from this tree. Runs helm test, requests the pages from a pod, proves a pod of another namespace is refused, upgrades and tests again. Needs a container engine that can run privileged containers
+    cmds:
+      - python scripts/chart_install.py --engine {{.ENGINE}}
+
+  check:chart-kubeconform:
+    desc: The rendered chart is valid Kubernetes, with every values file in ci/
+    vars:
+      SCHEMAS: "https://raw.githubusercontent.com/datreeio/CRDs-catalog/3b743852b824013b4c6f16fbe7668882adb3e9af/{{`{{.Group}}`}}/{{`{{.ResourceKind}}`}}_{{`{{.ResourceAPIVersion}}`}}.json"
+    cmds:
+      - for: [minimal-values.yaml, host-values.yaml, all-values.yaml, hardening-off-values.yaml]
+        cmd: helm template site charts/skills-ostendorf-cloud --values charts/skills-ostendorf-cloud/ci/{{.ITEM}} | kubeconform -strict -summary -kubernetes-version 1.33.0 -schema-location default -schema-location "{{.SCHEMAS}}" -
+
+  check:chart-lint:
+    desc: Lint of the chart with every values file in ci/
+    cmds:
+      - ct lint --charts charts/skills-ostendorf-cloud --check-version-increment=false --validate-maintainers=false --validate-chart-schema=false --validate-yaml=false
+
+  check:chart-unittest:
+    desc: Unit tests of the chart templates
+    deps: [install:helm-unittest]
+    env:
+      HELM_PLUGINS: "{{.ROOT_DIR}}/.task/helm-plugins"
+    cmds:
+      - helm unittest charts/skills-ostendorf-cloud
 
   check:commit-signatures:
     desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
@@ -52,10 +116,51 @@ tasks:
     cmds:
       - python scripts/check_commits.py subjects "{{.BASE}}" "{{.HEAD}}"
 
+  check:docs-build:
+    desc: The documentation builds as a static site with the placeholders of its image, and the build holds the files a host needs
+    deps: [build:docs]
+    cmds:
+      - python scripts/site_build.py verify
+
+  check:docs-i18n:
+    desc: Both languages of the documentation have the same pages, the front matter is complete and a translation keeps the structure
+    deps: [install:web]
+    cmds:
+      - "{{.DOCS}} node scripts/check-i18n.ts"
+
+  check:docs-lint:
+    desc: ESLint of the documentation app
+    deps: [prepare:docs]
+    cmds:
+      - "{{.DOCS}} eslint ."
+
+  check:docs-links:
+    desc: No broken internal link or anchor, no page without a title or description. Builds the site first, because the report reads the pages of the build
+    deps: [build:docs]
+    cmds:
+      - "{{.DOCS}} node scripts/check-links.ts"
+
+  check:docs-test:
+    desc: Tests of the checks of the documentation app
+    deps: [install:web]
+    cmds:
+      - "{{.DOCS}} node --test tests/*.test.ts"
+
+  check:docs-typecheck:
+    desc: Type check of the scripts and the tests of the documentation app
+    deps: [prepare:docs]
+    cmds:
+      - "{{.DOCS}} tsc -p ."
+
   check:gitignore:
     desc: The .gitignore matches the stacks of its managed region
     cmds:
       - gitignore-sync check
+
+  check:image:
+    desc: Builds the docs image and runs it read-only, without capabilities and without network, then with a published port. Needs a container engine
+    cmds:
+      - python scripts/image_check.py --engine {{.ENGINE}}
 
   check:license-headers:
     desc: Every source file starts with an SPDX line. The file set is scripts/license_files.py
@@ -82,6 +187,12 @@ tasks:
     desc: Unit tests of the scripts and the hooks
     cmds:
       - python -m unittest discover -s tests -p "test_*.py"
+
+  check:seo:
+    desc: Search engine data of the documentation, built as the image builds it. Every listed page answers 200 and has one h1, a unique title, a description, a canonical link, alternate links for every language and x-default, Open Graph data and no placeholder
+    deps: [build:docs]
+    cmds:
+      - python scripts/seo_check.py
 
   check:spelling:
     desc: English text uses American spelling. A line with spelling-ok and a reason is exempt, the paths in scripts/check_spelling.py are not read
@@ -113,3 +224,89 @@ tasks:
     desc: Render the managed region of the .gitignore again
     cmds:
       - gitignore-sync sync
+
+  catalog:
+    desc: Write the catalog pages of the documentation from the skills
+    cmds:
+      - python scripts/catalog.py write
+
+  install:web:
+    desc: Install the packages of the web workspace from the lockfile
+    run: once
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  install:helm-unittest:
+    desc: Install the helm-unittest plugin at a pinned version into .task/helm-plugins, after a checksum check
+    run: once
+    env:
+      HELM_PLUGINS: "{{.ROOT_DIR}}/.task/helm-plugins"
+    cmds:
+      - python scripts/install_helm_plugin.py
+
+  prepare:docs:
+    desc: Generate the types and the ESLint config of the documentation site
+    run: once
+    deps: [install:web]
+    cmds:
+      - "{{.DOCS}} nuxt prepare"
+
+  build:docs:
+    desc: Build the documentation as static files in apps/docs/.output/public, with the placeholders of its image
+    run: once
+    # Without .nuxt, the build and nuxt prepare write the same directory, so prepare runs first.
+    deps: [prepare:docs]
+    cmds:
+      - python scripts/site_build.py build
+
+  dev:docs:
+    desc: Start the documentation site with reload on 127.0.0.1
+    deps: [install:web]
+    vars:
+      DOCS_PORT: '{{.DOCS_PORT | default "3100"}}'
+    cmds:
+      - "{{.DOCS}} nuxt dev --host 127.0.0.1 --port {{.DOCS_PORT}}"
+
+  image:
+    desc: Build the docs image as localhost/skills-ostendorf-cloud-docs:dev
+    cmds:
+      - "{{.ENGINE}} build --file build/docs/Containerfile --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}} --tag localhost/skills-ostendorf-cloud-docs:dev ."
+
+  release:verify:
+    desc: Check that RELEASE_TAG is a release tag on main and matches the version of the chart. Runs only in the release workflow
+    cmds:
+      - python scripts/release.py verify
+
+  release:image:
+    desc: Build the release image locally for amd64 and arm64 with QEMU, without pushing
+    vars:
+      NAME: '{{.NAME | default "docs"}}'
+    cmds:
+      - python scripts/release.py image {{.NAME}}
+
+  release:image-platform:
+    desc: Build one platform (linux/amd64 or linux/arm64) of the release image and push it by digest. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    vars:
+      NAME: '{{.NAME | default "docs"}}'
+      PLATFORM: '{{.PLATFORM | default "linux/amd64"}}'
+    cmds:
+      - python scripts/release.py image-platform {{.NAME}} {{.PLATFORM}}
+
+  release:image-manifest:
+    desc: Create the index of the release image from the digests of its platforms, tag it with the version and sign it. Runs only in the release workflow, needs RELEASE_TAG and REPO_OWNER
+    vars:
+      NAME: '{{.NAME | default "docs"}}'
+    cmds:
+      - python scripts/release.py image-manifest {{.NAME}}
+
+  release:chart:
+    desc: Package the chart into dist/. With PUBLISH=true push it as OCI and sign it. Needs RELEASE_TAG and REPO_OWNER
+    vars:
+      PUBLISH: '{{.PUBLISH | default "false"}}'
+    cmds:
+      - python scripts/release.py {{if eq .PUBLISH "true"}}--publish {{end}}chart
+
+  release:publish:
+    desc: Make the draft GitHub release public once the image and the chart are in the registry. Runs only in the release workflow
+    cmds:
+      - python scripts/release.py publish

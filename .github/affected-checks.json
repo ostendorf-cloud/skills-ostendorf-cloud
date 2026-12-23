@@ -10,6 +10,36 @@
     "**/CLAUDE.md",
     "scripts/check_agents_md.py"
   ],
+  "catalog": [
+    "skills/**",
+    "docs/**",
+    "scripts/catalog.py"
+  ],
+  "chart-docs": [
+    "charts/**"
+  ],
+  "chart-install": [
+    "charts/**",
+    "scripts/chart_install.py",
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    ".dockerignore"
+  ],
+  "chart-kubeconform": [
+    "charts/**"
+  ],
+  "chart-lint": [
+    "charts/**"
+  ],
+  "chart-unittest": [
+    "charts/**",
+    "scripts/install_helm_plugin.py"
+  ],
   "commit-signatures": [
     "**"
   ],
@@ -19,8 +49,75 @@
   "commit-subjects": [
     "**"
   ],
+  "docs-build": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    "scripts/site_build.py"
+  ],
+  "docs-i18n": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc"
+  ],
+  "docs-links": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    "scripts/site_build.py"
+  ],
+  "docs-lint": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc"
+  ],
+  "docs-test": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc"
+  ],
+  "docs-typecheck": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc"
+  ],
   "gitignore": [
     ".gitignore"
+  ],
+  "image": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    ".dockerignore",
+    "scripts/image_check.py"
   ],
   "license-headers": [
     "**"
@@ -36,7 +133,24 @@
     "ruff.toml"
   ],
   "scripts-test": [
-    "**/*.py"
+    "**/*.py",
+    ".github/workflows/**",
+    "build/**",
+    "charts/**",
+    "skills/**",
+    "renovate.json"
+  ],
+  "seo": [
+    "docs/**",
+    "apps/docs/**",
+    "build/docs/**",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".npmrc",
+    "scripts/site_build.py",
+    "scripts/site_server.py",
+    "scripts/seo_check.py"
   ],
   "spelling": [
     "**/*.md",

@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "nameOverride": {
+      "type": "string"
+    },
+    "fullnameOverride": {
+      "type": "string"
+    },
+    "additionalLabels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "additionalAnnotations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "imagePullSecrets": {
+      "type": "array"
+    },
+    "replicaCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "imageRepository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "imageTag": {
+      "type": "string"
+    },
+    "imageDigest": {
+      "type": "string",
+      "pattern": "^$|^sha256:[0-9a-f]{64}$"
+    },
+    "imagePullPolicy": {
+      "enum": [
+        "Always",
+        "IfNotPresent",
+        "Never"
+      ]
+    },
+    "shutdownDrainSeconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "serviceAccountCreate": {
+      "type": "boolean"
+    },
+    "serviceAccountName": {
+      "type": "string"
+    },
+    "serviceAccountAnnotations": {
+      "type": "object"
+    },
+    "serviceType": {
+      "enum": [
+        "ClusterIP",
+        "NodePort",
+        "LoadBalancer"
+      ]
+    },
+    "serviceAnnotations": {
+      "type": "object"
+    },
+    "testImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "tag",
+        "digest"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^$|^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "publicUrl": {
+      "type": "string",
+      "pattern": "^$|^https?://\\S+$"
+    },
+    "imprintUrl": {
+      "type": "string",
+      "pattern": "^$|^https?://\\S+$"
+    },
+    "privacyUrl": {
+      "type": "string",
+      "pattern": "^$|^https?://\\S+$"
+    },
+    "behindTlsProxy": {
+      "type": "boolean"
+    },
+    "logLevel": {
+      "enum": [
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
+    "ingressEnabled": {
+      "type": "boolean"
+    },
+    "ingressClassName": {
+      "type": "string"
+    },
+    "ingressAnnotations": {
+      "type": "object"
+    },
+    "ingressHost": {
+      "type": "string",
+      "pattern": "^$|^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$"
+    },
+    "ingressPath": {
+      "type": "string",
+      "pattern": "^$|^/\\S*$"
+    },
+    "ingressTlsSecret": {
+      "type": "string"
+    },
+    "httpRouteEnabled": {
+      "type": "boolean"
+    },
+    "httpRouteParentRefs": {
+      "type": "array"
+    },
+    "httpRouteAnnotations": {
+      "type": "object"
+    },
+    "networkPolicyEnabled": {
+      "type": "boolean"
+    },
+    "networkPolicyIngressFrom": {
+      "type": "array"
+    },
+    "hardeningEnabled": {
+      "type": "boolean"
+    },
+    "podSecurityContext": {
+      "type": "object"
+    },
+    "securityContext": {
+      "type": "object"
+    },
+    "resources": {
+      "type": "object"
+    },
+    "extraEnv": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "extraVolumes": {
+      "type": "array"
+    },
+    "extraVolumeMounts": {
+      "type": "array"
+    },
+    "podAnnotations": {
+      "type": "object"
+    },
+    "podLabels": {
+      "type": "object"
+    },
+    "nodeSelector": {
+      "type": "object"
+    },
+    "tolerations": {
+      "type": "array"
+    },
+    "affinity": {
+      "type": "object"
+    },
+    "topologySpreadConstraints": {
+      "type": "array"
+    },
+    "priorityClassName": {
+      "type": "string"
+    }
+  },
+  "if": {
+    "properties": {
+      "hardeningEnabled": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "podSecurityContext": {
+        "maxProperties": 0
+      },
+      "securityContext": {
+        "maxProperties": 0
+      }
+    }
+  }
+}

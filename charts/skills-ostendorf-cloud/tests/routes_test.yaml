@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: Apache-2.0
+suite: Ingress, HTTPRoute and Service
+tests:
+  - it: creates no Ingress by default, also with a host
+    template: ingress.yaml
+    set:
+      ingressHost: docs.example.com
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates no HTTPRoute by default, also with a host
+    template: httproute.yaml
+    set:
+      ingressHost: docs.example.com
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates no Ingress without a host
+    template: ingress.yaml
+    set:
+      ingressEnabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: creates an Ingress with host, class and TLS
+    template: ingress.yaml
+    values:
+      - ../ci/host-values.yaml
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: docs.example.com
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /
+      - equal:
+          path: spec.rules[0].http.paths[0].pathType
+          value: Prefix
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+      - equal:
+          path: spec.tls[0].secretName
+          value: docs-example-tls
+      - equal:
+          path: spec.tls[0].hosts[0]
+          value: docs.example.com
+  - it: takes the path of the values
+    template: ingress.yaml
+    values:
+      - ../ci/host-values.yaml
+    set:
+      ingressPath: /docs
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /docs
+  - it: creates an HTTPRoute with host, path and parent
+    template: httproute.yaml
+    values:
+      - ../ci/host-values.yaml
+    asserts:
+      - equal:
+          path: spec.hostnames[0]
+          value: docs.example.com
+      - equal:
+          path: spec.rules[0].matches[0].path.value
+          value: /
+      - equal:
+          path: spec.parentRefs[0].name
+          value: gateway
+      - equal:
+          path: spec.rules[0].backendRefs[0].port
+          value: 3000
+  - it: sends the Service to the http port of the pods
+    template: service.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 3000
+      - equal:
+          path: spec.ports[0].targetPort
+          value: http
+      - equal:
+          path: spec.selector["app.kubernetes.io/component"]
+          value: docs
+  - it: names the ServiceAccount without a token
+    template: serviceaccount.yaml
+    asserts:
+      - equal:
+          path: automountServiceAccountToken
+          value: false
+  - it: turns the dots of a release name into dashes, which a Service name needs
+    template: service.yaml
+    release:
+      name: docs.example
+    asserts:
+      - equal:
+          path: metadata.name
+          value: docs-example-skills-ostendorf-cloud

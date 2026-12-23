@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0
+# Every option on, every list and map filled.
+nameOverride: docs
+fullnameOverride: example-docs
+additionalLabels:
+  team: docs
+additionalAnnotations:
+  example.com/owner: docs
+imagePullSecrets:
+  - name: registry
+replicaCount: 2
+imageDigest: sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+shutdownDrainSeconds: 10
+serviceAccountName: docs
+serviceAccountAnnotations:
+  example.com/role: none
+serviceType: NodePort
+serviceAnnotations:
+  example.com/service: docs
+publicUrl: https://docs.example.com
+imprintUrl: https://example.com/imprint
+privacyUrl: https://example.com/privacy
+behindTlsProxy: true
+logLevel: debug
+ingressEnabled: true
+ingressClassName: nginx
+ingressAnnotations:
+  example.com/ingress: docs
+ingressHost: docs.example.com
+ingressPath: /docs
+ingressTlsSecret: docs-example-tls
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: infra
+httpRouteAnnotations:
+  example.com/route: docs
+networkPolicyEnabled: true
+networkPolicyIngressFrom:
+  - namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+extraEnv:
+  - name: TZ
+    value: UTC
+extraVolumes:
+  - name: scratch
+    emptyDir: {}
+extraVolumeMounts:
+  - name: scratch
+    mountPath: /scratch
+podAnnotations:
+  example.com/pod: docs
+podLabels:
+  tier: web
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations:
+  - key: dedicated
+    operator: Exists
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 1
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              tier: web
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        tier: web
+priorityClassName: low

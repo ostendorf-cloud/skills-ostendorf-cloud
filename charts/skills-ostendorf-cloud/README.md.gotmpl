@@ -1,0 +1,18 @@
+# skills-ostendorf-cloud chart
+
+{{ template "chart.description" . }}
+
+The image starts from the static-server base image, so the site runs read-only as user 65532 and needs no volume. The public address and the links of the footer are settings of the running image, so one image runs on every host.
+
+No routing resource is created by default. Turn on `ingressEnabled` or `httpRouteEnabled` and set `ingressHost`.
+
+```sh
+helm install docs oci://ghcr.io/ostendorf-cloud/charts/skills-ostendorf-cloud \
+  --version <version> \
+  --set ingressEnabled=true \
+  --set ingressHost=docs.example.com \
+  --set imprintUrl=https://example.com/imprint \
+  --set privacyUrl=https://example.com/privacy
+```
+
+{{ template "chart.valuesSection" . }}

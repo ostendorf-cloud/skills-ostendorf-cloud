@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0
+# -- Override of the chart name.
+nameOverride: ""
+# -- Override of the base name of the resources.
+fullnameOverride: ""
+# -- Labels of every resource and of the pods. A label of the chart wins over one with the same key.
+additionalLabels: {}
+# -- Annotations of every resource and of the pods.
+additionalAnnotations: {}
+# -- Secrets for pulling the image, as a list of `{name: secret}`.
+imagePullSecrets: []
+# -- Number of pods.
+replicaCount: 1
+# -- Image repository.
+imageRepository: "ghcr.io/ostendorf-cloud/skills-ostendorf-cloud-docs"
+# -- Image tag. Empty means the `appVersion` of the chart.
+imageTag: ""
+# -- Image digest, for example `sha256:...`. It wins over the tag.
+imageDigest: ""
+# -- Image pull policy.
+imagePullPolicy: IfNotPresent
+# -- Seconds that a pod keeps serving after its termination starts, as a `preStop` sleep, so that the routes can drop it. The grace period is this value plus 30 seconds. `0` means no sleep.
+shutdownDrainSeconds: 5
+
+# -- Create a ServiceAccount. With `false` the pods use `serviceAccountName`, or `default`.
+serviceAccountCreate: true
+# -- Name of the ServiceAccount. Empty means the generated name.
+serviceAccountName: ""
+# -- Annotations of the ServiceAccount.
+serviceAccountAnnotations: {}
+# -- Type of the Service.
+serviceType: ClusterIP
+# -- Annotations of the Service.
+serviceAnnotations: {}
+
+testImage:
+  # -- Repository of the image of `helm test`, a small image with `curl`. The test pod requests the Service with it.
+  repository: curlimages/curl
+  # -- Tag of the test image.
+  tag: "8.24.0"
+  # -- Digest of the test image. The default pins the tag. Renovate keeps all three values current.
+  digest: "sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"
+
+# -- Public address of the site, without a trailing slash, for example `https://docs.example.com`. Canonical links, the sitemap and `robots.txt` carry it. Empty builds it from `ingressHost` and `ingressTlsSecret`, and without a host the image keeps its default.
+publicUrl: ""
+# -- Address of the imprint, hosted by you. The footer links it. Empty means no link.
+imprintUrl: ""
+# -- Address of the privacy policy, hosted by you. Empty means no link.
+privacyUrl: ""
+# -- A proxy ends TLS in front of the server. The server then sends `Strict-Transport-Security`.
+behindTlsProxy: false
+# -- Log level: `debug`, `info`, `warn` or `error`.
+logLevel: info
+
+# -- Create an Ingress. It needs `ingressHost`.
+ingressEnabled: false
+# -- Ingress class name. Empty means the default class of the cluster.
+ingressClassName: ""
+# -- Annotations of the Ingress.
+ingressAnnotations: {}
+# -- Host of the Ingress and the HTTPRoute. Empty means no route.
+ingressHost: ""
+# -- Path prefix on the host. Empty means the root of the host.
+ingressPath: ""
+# -- Name of the TLS Secret of the Ingress. A Secret of the type `kubernetes.io/tls`.
+ingressTlsSecret: ""
+# -- Create an HTTPRoute of the Gateway API. It needs `ingressHost`.
+httpRouteEnabled: false
+# -- Parent references of the HTTPRoute, as a list of `{name, namespace, sectionName}`.
+httpRouteParentRefs: []
+# -- Annotations of the HTTPRoute.
+httpRouteAnnotations: {}
+
+# -- Create a NetworkPolicy. It restricts ingress only, the server makes no outbound call.
+networkPolicyEnabled: false
+# -- `from` entries for the site port. Empty allows every source.
+networkPolicyIngressFrom: []
+
+# -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. Turn it off only when your platform needs other settings, for example a user that it assigns. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
+hardeningEnabled: true
+# -- Security context of the pod. It applies only when `hardeningEnabled` is `false`.
+podSecurityContext: {}
+# -- Security context of the container. It applies only when `hardeningEnabled` is `false`.
+securityContext: {}
+# -- Resources of the container. Empty means none are set. For example `{requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}`.
+resources: {}
+# -- Extra environment variables of the container, as a list of Kubernetes `env` entries. A name that the chart sets itself, any `STATIC_SERVER_` name except `STATIC_SERVER_VAR_*`, and `GODEBUG` fail the install. Use the values of the chart for these settings.
+extraEnv: []
+# -- Extra volumes of the pod.
+extraVolumes: []
+# -- Extra volume mounts of the container.
+extraVolumeMounts: []
+# -- Annotations of the pod.
+podAnnotations: {}
+# -- Labels of the pod.
+podLabels: {}
+# -- Node selector.
+nodeSelector: {}
+# -- Tolerations.
+tolerations: []
+# -- Affinity.
+affinity: {}
+# -- Topology spread constraints of the pod.
+topologySpreadConstraints: []
+# -- Priority class of the pod.
+priorityClassName: ""

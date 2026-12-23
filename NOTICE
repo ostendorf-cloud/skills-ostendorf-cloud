@@ -1,0 +1,18 @@
+skills-ostendorf-cloud
+Copyright 2026 Simon Ostendorf
+
+The code and the skills of this repository are licensed under the Apache License,
+Version 2.0, see LICENSE. That includes the catalog pages of the documentation,
+docs/02.catalog/ and docs/de/02.catalog/, which are generated from the skills.
+
+The content of the site is not covered by that license. All rights reserved. The
+content consists of:
+
+  docs/index.md
+  docs/01.getting-started/
+  docs/de/index.md
+  docs/de/01.getting-started/
+  apps/docs/public/
+  .github/assets/
+
+The name and the logos stay reserved where a code file quotes them.
