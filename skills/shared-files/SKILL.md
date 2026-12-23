@@ -26,7 +26,8 @@ Adds to `readme`, `dependency-updates`, `checks`, `agents-md`, `repo-files`, `gi
 ## Where shared things live
 
 - What belongs to an own product lives in the repository of the product, also its images and charts.
-- Images for open source tools of others live in `images`, charts for them in `charts`.
+- Images for open source tools of others live in `images`.
+- An own chart that belongs to no own product lives in `charts`. What becomes a chart: `kubernetes-resources`.
 - General scripts live in `scripts`.
 - A workflow that repeats lives in `workflows`. The other repositories include it from there.
 - Images and charts are published to GitHub, later also to the own Harbor.
