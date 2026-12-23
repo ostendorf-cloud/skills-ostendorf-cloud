@@ -11,6 +11,8 @@ Adds to `cloudflare`, `website` and `landing-page` of the plugin `ostendorf-clou
 ## Names
 
 - Hardware and servers are on `ostendorf.systems`, services on `ostendorf.cloud`.
+- A host name names the service, mostly not the product: `s3.`, `registry.`.
+- When the name is not clear, ask the owner.
 - An old `ostendorf.systems` name of a service needs no redirect.
 - A name that was public once keeps working as a redirect.
 - Every apex domain of a website answers on `www` too.
