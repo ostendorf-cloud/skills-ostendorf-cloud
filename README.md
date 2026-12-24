@@ -7,7 +7,7 @@
   </picture>
 </h1>
 
-**The rules for coding agents that work on the repositories and services of ostendorf-cloud, as a Claude Code plugin**
+**The rules for coding agents that work on the repositories and services of ostendorf-cloud, for Claude Code, Codex and Antigravity**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/skills-ostendorf-cloud/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/skills-ostendorf-cloud/actions/workflows/check.yaml)
@@ -27,12 +27,34 @@ The general rules are in [skills](https://github.com/ostendorf-cloud/skills). Ta
 
 ## 📦 Install
 
+For yourself, as a plugin:
+
 ```sh
+# Claude Code
 claude plugin marketplace add ostendorf-cloud/skills-ostendorf-cloud
 claude plugin install skills-ostendorf-cloud@skills-ostendorf-cloud
+# Codex
+codex plugin marketplace add ostendorf-cloud/skills-ostendorf-cloud
+codex plugin add skills-ostendorf-cloud@skills-ostendorf-cloud
+# Antigravity
+agy plugin install https://github.com/ostendorf-cloud/skills-ostendorf-cloud
 ```
 
-The skills appear as `/skills-ostendorf-cloud:<skill>`. Install [skills](https://github.com/ostendorf-cloud/skills) too, because the rules here build on it.
+For one repository, Claude Code installs the plugin with `--scope project`. The [skills CLI](https://skills.sh) covers all three programs and needs Node.js 22.20 or newer:
+
+```sh
+# Claude Code only
+claude plugin marketplace add ostendorf-cloud/skills-ostendorf-cloud --scope project
+claude plugin install skills-ostendorf-cloud@skills-ostendorf-cloud --scope project
+# all three programs
+npx skills add ostendorf-cloud/skills-ostendorf-cloud -a claude-code -a codex -a antigravity
+```
+
+Pick one way for a program, or it shows every skill twice.
+
+- Call a skill of a plugin as `/skills-ostendorf-cloud:<skill>` in Claude Code, `$skills-ostendorf-cloud:<skill>` in Codex and `/<skill>` in Antigravity. A skill from the CLI is `/<skill>`, in Codex `$<skill>`.
+- With Codex, [turn the skill descriptions on](docs/01.getting-started/2.install.md#codex-plugin).
+- Install [skills](https://github.com/ostendorf-cloud/skills) the same way, because the rules here build on it.
 
 ## 🛠️ Development
 

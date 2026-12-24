@@ -2,7 +2,7 @@
 
 The skills apply and are not repeated here.
 
-A Claude Code plugin with the rules that need the owner's own tools and files. The general rules are in the plugin `ostendorf-cloud-skills`, which `.claude/settings.json` enables.
+A plugin for Claude Code, Codex and Antigravity with the rules that need the owner's own tools and files. The general rules are in the plugin `ostendorf-cloud-skills`, which `.claude/settings.json` enables.
 
 ## Commands
 
@@ -15,7 +15,7 @@ A Claude Code plugin with the rules that need the owner's own tools and files. T
 
 ## Rules
 
-- A skill is `skills/<name>/SKILL.md`. Claude Code finds it there, `plugin.json` has no list.
+- A skill is `skills/<name>/SKILL.md`. The programs find it there, `plugin.json` has no list.
 - A changed skill needs `task catalog`. Never edit a catalog page by hand.
 - Only the owner adds a rule. A rule that works for anyone goes to the repository `skills`.
 - A skill names the general skill it adds to and does not repeat it.
