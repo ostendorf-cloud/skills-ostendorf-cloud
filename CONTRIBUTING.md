@@ -16,7 +16,7 @@ task check
 
 Some checks need a container engine: `image` and `chart-install`. Set `ENGINE=docker` when you have Docker instead of Podman.
 
-`task --list` names every check. CI runs one job per check, named like the check, and each job runs the task of that name. The exception is `dependency-review`, which has no task and checks on every pull request that no new package has a known vulnerability. A job is skipped when no changed file can affect it: the map is in `.github/affected-checks.json`. Every check runs when the job `affected` fails.
+`task --list` names every check. CI runs one job per check, named like the check, and each job runs the task of that name. The exception is `dependency-review`, which has no task and checks on every pull request that no new package has a known vulnerability. A job is skipped when no changed file can affect it: the map is in `.github/affected-checks.json`. The release pull request, from the branch `release-me/main` of this repository, runs every check, and so does every run in which the job `affected` fails.
 
 ## Skills and documentation
 
