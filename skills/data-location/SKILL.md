@@ -21,4 +21,5 @@ license: Apache-2.0
 
 ## Apart from the rest
 
-- Uptime Kuma and the mail server run at Hetzner, apart from everything else. Reason: the mail server must always be reachable and must not depend on the rest.
+- Uptime Kuma runs at Oracle, apart from everything else.
+- The mail server runs at Hetzner, apart from everything else. Reason: the mail server must always be reachable and must not depend on the rest.
