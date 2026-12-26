@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/skills-ostendorf-cloud/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+### Features
+
+- **web-stack:** give every site its own imprint and privacy page ([#16](https://github.com/ostendorf-cloud/skills-ostendorf-cloud/pull/16))
+- **data-location:** Uptime Kuma runs at Oracle ([#15](https://github.com/ostendorf-cloud/skills-ostendorf-cloud/pull/15))
+
+### Bug Fixes
+
+- stop when an image or commit lookup is unclear ([#13](https://github.com/ostendorf-cloud/skills-ostendorf-cloud/pull/13))
+
 ## v0.1.0 (2026-12-25)
 
 ### Features
