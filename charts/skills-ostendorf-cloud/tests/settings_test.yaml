@@ -191,3 +191,11 @@ tests:
       - equal:
           path: metadata.name
           value: abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcd-metrics
+  - it: rejects a metrics Service name that matches the site Service name
+    template: service-metrics.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-metrics
+    asserts:
+      - failedTemplate:
+          errorMessage: "The site and metrics Services have the same name. Choose a different fullnameOverride."
