@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the pure parts of the chart install check."""
 
+import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -56,6 +58,61 @@ class Commands(unittest.TestCase):
         for command in commands:
             self.assertNotIn("--build-arg", command)
             self.assertEqual(command[-1], ".")
+
+    def test_only_the_client_namespace_can_scrape_metrics(self) -> None:
+        command = chart_install.install_command("host-values.yaml")
+        self.assertIn("metricsEnabled=true", command)
+        peers = next(c for c in command if c.startswith("networkPolicyMetricsFrom="))
+        self.assertEqual(command[command.index(peers) - 1], "--set-json")
+        labels = {"kubernetes.io/metadata.name": chart_install.CLIENT_NAMESPACE}
+        self.assertEqual(
+            json.loads(peers.split("=", 1)[1]), [{"namespaceSelector": {"matchLabels": labels}}]
+        )
+
+
+class Metrics(unittest.TestCase):
+    sample = 'static_server_http_requests_total{kind="index",status="200"} 1\n\n200'
+
+    def test_both_clients_request_the_metrics_service(self) -> None:
+        url = "http://docs-skills-ostendorf-cloud-metrics.skills-ostendorf-cloud.svc:9091/metrics"
+        for code in (7, 28):
+            with self.subTest(code=code), patch.object(chart_install, "run") as run:
+                run.side_effect = [self.sample, RuntimeError(f"exit code {code}")]
+                self.assertEqual(chart_install.check_metrics("host"), [])
+                allowed, denied = [call.args[0] for call in run.call_args_list]
+                self.assertIn(chart_install.CLIENT_NAMESPACE, allowed)
+                self.assertIn("--fail", allowed)
+                self.assertIn(chart_install.OTHER_NAMESPACE, denied)
+                self.assertEqual(allowed[-1], url)
+                self.assertEqual(denied[-1], url)
+
+    def test_metadata_or_an_error_page_does_not_count_as_a_sample(self) -> None:
+        for body in ("", "<html>ok</html>", "# TYPE static_server_http_requests_total counter"):
+            with (
+                self.subTest(body=body),
+                patch.object(chart_install, "run", return_value=body + "\n200"),
+            ):
+                self.assertIn("no request counter", chart_install.check_metrics("host")[0])
+
+    def test_an_open_port_fails_even_if_the_denied_client_gets_no_body(self) -> None:
+        with patch.object(chart_install, "run", side_effect=[self.sample, ""]):
+            self.assertIn("reached", chart_install.check_metrics("host")[0])
+
+    def test_a_redirect_does_not_count_as_a_successful_scrape(self) -> None:
+        with (
+            patch.object(chart_install, "run", return_value=self.sample.replace("\n200", "\n302")),
+            self.assertRaisesRegex(RuntimeError, "HTTP 302"),
+        ):
+            chart_install.check_metrics("host")
+
+    def test_client_errors_do_not_pass_as_policy_enforcement(self) -> None:
+        for replies in ([RuntimeError("exit code 22")], [self.sample, RuntimeError("exit code 6")]):
+            with (
+                self.subTest(replies=replies),
+                patch.object(chart_install, "run", side_effect=replies),
+                self.assertRaises(RuntimeError),
+            ):
+                chart_install.check_metrics("host")
 
 
 class Cluster(unittest.TestCase):
