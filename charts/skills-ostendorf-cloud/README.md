@@ -44,9 +44,11 @@ helm install docs oci://ghcr.io/ostendorf-cloud/charts/skills-ostendorf-cloud \
 | ingressPath | string | `""` | Path prefix on the host. Empty means the root of the host. |
 | ingressTlsSecret | string | `""` | Name of the TLS Secret of the Ingress. A Secret of the type `kubernetes.io/tls`. |
 | logLevel | string | `"info"` | Log level: `debug`, `info`, `warn` or `error`. |
+| metricsEnabled | bool | `false` | Serve Prometheus metrics at `/metrics` on port 9091 of the ClusterIP Service `<fullname>-metrics`. The chart limits the base name to 55 characters and removes a trailing hyphen. It creates no external metrics route. Without an enforced ingress policy, any client that can reach the listener can scrape it without authentication. |
 | nameOverride | string | `""` | Override of the chart name. |
 | networkPolicyEnabled | bool | `false` | Create a NetworkPolicy. It restricts ingress only, the server makes no outbound call. |
 | networkPolicyIngressFrom | list | `[]` | `from` entries for the site port. Empty allows every source. |
+| networkPolicyMetricsFrom | list | `[]` | When `networkPolicyEnabled` and `metricsEnabled` are true, allow these peers to scrape metrics. For example, `[{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}}]` allows collectors in the monitoring namespace. An empty list grants no metrics access through this policy. |
 | nodeSelector | object | `{}` | Node selector. |
 | podAnnotations | object | `{}` | Annotations of the pod. |
 | podLabels | object | `{}` | Labels of the pod. |
@@ -60,8 +62,8 @@ helm install docs oci://ghcr.io/ostendorf-cloud/charts/skills-ostendorf-cloud \
 | serviceAccountAnnotations | object | `{}` | Annotations of the ServiceAccount. |
 | serviceAccountCreate | bool | `true` | Create a ServiceAccount. With `false` the pods use `serviceAccountName`, or `default`. |
 | serviceAccountName | string | `""` | Name of the ServiceAccount. Empty means the generated name. |
-| serviceAnnotations | object | `{}` | Annotations of the Service. |
-| serviceType | string | `"ClusterIP"` | Type of the Service. |
+| serviceAnnotations | object | `{}` | Annotations of the site Service. |
+| serviceType | string | `"ClusterIP"` | Type of the site Service. |
 | shutdownDrainSeconds | int | `5` | Seconds that a pod keeps serving after its termination starts, as a `preStop` sleep, so that the routes can drop it. The grace period is this value plus 30 seconds. `0` means no sleep. |
 | testImage.digest | string | `"sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c"` | Digest of the test image. The default pins the tag. Renovate keeps all three values current. |
 | testImage.repository | string | `"curlimages/curl"` | Repository of the image of `helm test`, a small image with `curl`. The test pod requests the Service with it. |

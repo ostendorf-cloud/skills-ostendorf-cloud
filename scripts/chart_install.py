@@ -6,7 +6,8 @@ on, imports the image, and installs the chart with a host and with the NetworkPo
 on. It waits until the pods are ready, runs `helm test`, and requests the pages of the site
 through its Service from a pod of an allowed namespace. The cluster has no ingress controller, so
 a request goes to the Service. The pages must carry the public address and the legal links of
-the values. A pod of another namespace must be refused. The release is then upgraded and tested
+the values. The client also reads the request counter from the metrics Service. Both Services
+must refuse a pod of another namespace. The release is then upgraded and tested
 again. The cluster is deleted at the end, also after a failure.
 
 Usage:
@@ -86,9 +87,12 @@ def install_command(values_file: str) -> list[str]:
     # The policy is on in every layout, and only the client namespace may reach the Services.
     labels = {"kubernetes.io/metadata.name": CLIENT_NAMESPACE}
     source = {"namespaceSelector": {"matchLabels": labels}}
+    peers = json.dumps([source], separators=(",", ":"))
     command += [
         "--set", "networkPolicyEnabled=true",
-        "--set-json", f"networkPolicyIngressFrom={json.dumps([source], separators=(',', ':'))}",
+        "--set", "metricsEnabled=true",
+        "--set-json", f"networkPolicyIngressFrom={peers}",
+        "--set-json", f"networkPolicyMetricsFrom={peers}",
     ]  # fmt: skip
     repository, _, tag = SITE.rpartition(":")
     command += [
@@ -266,22 +270,26 @@ def service_url(path: str) -> str:
     return f"http://{service_name()}.{NAMESPACE}.svc:3000{path}"
 
 
-def fetch(namespace: str, path: str) -> str:
+def fetch(namespace: str, url: str) -> str:
     """The body of an answer to a request from the client pod of a namespace. Unlike a
     port-forward, which goes through the kubelet, a request from a pod meets the NetworkPolicy."""
-    return run([
+    response = run([
         "kubectl", "--namespace", namespace, "exec", "client", "--", "curl", "--silent",
         "--show-error", "--fail", "--max-time", "5", "--retry", "10", "--retry-delay", "2",
-        "--retry-all-errors", service_url(path),
+        "--retry-all-errors", "--write-out", "\n%{http_code}", url,
     ])  # fmt: skip
+    body, _, status = response.rpartition("\n")
+    if status != "200":
+        raise RuntimeError(f"{url} returned HTTP {status}")
+    return body
 
 
-def check_policy(name: str) -> list[str]:
+def check_policy(name: str, url: str) -> list[str]:
     """A pod of another namespace must not reach the Service."""
     try:
         run([
             "kubectl", "--namespace", OTHER_NAMESPACE, "exec", "client", "--", "curl",
-            "--silent", "--max-time", "5", service_url("/healthz"),
+            "--silent", "--max-time", "5", url,
         ])  # fmt: skip
     except RuntimeError as error:
         # curl exits with 7 when the connection is refused and with 28 on a timeout, which
@@ -290,7 +298,16 @@ def check_policy(name: str) -> list[str]:
             raise
         print(f"{name} policy: {OTHER_NAMESPACE} is refused, as it must")
         return []
-    return [f"{name} policy: a pod of {OTHER_NAMESPACE} reached the site"]
+    return [f"{name} policy: a pod of {OTHER_NAMESPACE} reached {url}"]
+
+
+def check_metrics(name: str) -> list[str]:
+    """The allowed client must see a request counter before we test the denied client."""
+    url = f"http://{service_name()}-metrics.{NAMESPACE}.svc:9091/metrics"
+    body = fetch(CLIENT_NAMESPACE, url)
+    if not re.search(r"^static_server_http_requests_total\{[^}\n]+\} [0-9]+$", body, re.M):
+        return [f"{name}: {url} returned no request counter samples"]
+    return check_policy(f"{name} metrics", url)
 
 
 def install(values: str) -> None:
@@ -316,9 +333,10 @@ def check_layout(name: str) -> list[str]:
     helm_test()
     answers: dict[Expectation, str] = {}
     for expectation in expectations:
-        answers[expectation] = fetch(CLIENT_NAMESPACE, expectation.path)
+        answers[expectation] = fetch(CLIENT_NAMESPACE, service_url(expectation.path))
     findings = [f"{name}: {finding}" for finding in missing(expectations, answers)]
-    findings += check_policy(name)
+    findings += check_policy(name, service_url("/healthz"))
+    findings += check_metrics(name)
     install(values)  # the upgrade
     helm_test()
     run(["helm", "uninstall", RELEASE, "--namespace", NAMESPACE, "--wait"])

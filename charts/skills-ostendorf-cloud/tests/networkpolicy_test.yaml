@@ -54,3 +54,63 @@ tests:
       - equal:
           path: spec.podSelector.matchLabels["app.kubernetes.io/component"]
           value: docs
+  - it: omits the policy even with metrics peers when the policy is off
+    set:
+      metricsEnabled: true
+      networkPolicyMetricsFrom:
+        - podSelector: {}
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: ignores peers when metrics are off
+    set:
+      networkPolicyEnabled: true
+      networkPolicyMetricsFrom:
+        - podSelector: {}
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+  - it: grants no metrics access without peers
+    set:
+      networkPolicyEnabled: true
+      metricsEnabled: true
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+      - equal:
+          path: spec.ingress[0].ports
+          value: [{port: http, protocol: TCP}]
+      - equal:
+          path: spec.ingress[1].ports
+          value: [{port: http, protocol: TCP}]
+  - it: allows only the configured peers on each port
+    release:
+      name: site
+    set:
+      networkPolicyEnabled: true
+      metricsEnabled: true
+      networkPolicyIngressFrom:
+        - podSelector: {matchLabels: {role: ingress}}
+      networkPolicyMetricsFrom:
+        - namespaceSelector: {matchLabels: {role: monitoring}}
+        - podSelector: {matchLabels: {role: collector}}
+    asserts:
+      - equal:
+          path: spec.ingress
+          value:
+            - ports: [{port: http, protocol: TCP}]
+              from:
+                - podSelector: {matchLabels: {role: ingress}}
+            - ports: [{port: http, protocol: TCP}]
+              from:
+                - podSelector:
+                    matchLabels:
+                      app.kubernetes.io/component: test
+                      app.kubernetes.io/instance: site
+                      app.kubernetes.io/name: skills-ostendorf-cloud
+            - ports: [{port: metrics, protocol: TCP}]
+              from:
+                - namespaceSelector: {matchLabels: {role: monitoring}}
+                - podSelector: {matchLabels: {role: collector}}

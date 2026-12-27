@@ -2,8 +2,10 @@
 suite: settings of the site
 templates:
   - deployment.yaml
+  - service-metrics.yaml
 tests:
   - it: sets the legal links always, also empty
+    template: deployment.yaml
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
@@ -17,6 +19,7 @@ tests:
             value: ""
 
   - it: passes the legal addresses to the site
+    template: deployment.yaml
     set:
       imprintUrl: https://example.com/imprint
       privacyUrl: https://example.com/privacy
@@ -33,12 +36,14 @@ tests:
             value: https://example.com/privacy
 
   - it: rejects an address that is no http address
+    template: deployment.yaml
     set:
       imprintUrl: javascript:alert(1)
     asserts:
       - failedTemplate: {}
 
   - it: passes the public address and drops a trailing slash
+    template: deployment.yaml
     set:
       publicUrl: https://docs.example.com/
     asserts:
@@ -49,6 +54,7 @@ tests:
             value: https://docs.example.com
 
   - it: builds the public address from host and TLS secret
+    template: deployment.yaml
     set:
       ingressHost: docs.example.com
       ingressTlsSecret: tls
@@ -60,6 +66,7 @@ tests:
             value: https://docs.example.com
 
   - it: builds an http address without a TLS secret
+    template: deployment.yaml
     set:
       ingressHost: docs.example.com
     asserts:
@@ -70,6 +77,7 @@ tests:
             value: http://docs.example.com
 
   - it: leaves the public address to the image without a host
+    template: deployment.yaml
     asserts:
       - notContains:
           path: spec.template.spec.containers[0].env
@@ -78,6 +86,7 @@ tests:
             value: ""
 
   - it: sets the TLS proxy flag and the log level
+    template: deployment.yaml
     set:
       behindTlsProxy: true
       logLevel: debug
@@ -94,6 +103,7 @@ tests:
             value: debug
 
   - it: probes the health path on the http port
+    template: deployment.yaml
     asserts:
       - equal:
           path: spec.template.spec.containers[0].livenessProbe.httpGet.path
@@ -104,3 +114,88 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].ports[0].containerPort
           value: 3000
+
+  - it: leaves the metrics listener and port off by default
+    template: deployment.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_METRICS_LISTEN_ADDR
+          any: true
+      - equal:
+          path: spec.template.spec.containers[0].ports
+          value:
+            - {name: http, containerPort: 3000, protocol: TCP}
+  - it: binds the metrics listener on the named port
+    template: deployment.yaml
+    set:
+      metricsEnabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_METRICS_LISTEN_ADDR
+            value: "0.0.0.0:9091"
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content: {name: metrics, containerPort: 9091, protocol: TCP}
+  - it: rejects a metrics listener override
+    template: deployment.yaml
+    set:
+      metricsEnabled: true
+      extraEnv:
+        - name: STATIC_SERVER_METRICS_LISTEN_ADDR
+          value: ":1234"
+    asserts:
+      - failedTemplate:
+          errorPattern: "extraEnv: STATIC_SERVER_METRICS_LISTEN_ADDR"
+  - it: omits the metrics Service by default
+    template: service-metrics.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: routes metrics to the site pods
+    template: service-metrics.yaml
+    release:
+      name: site
+    set:
+      metricsEnabled: true
+      additionalAnnotations:
+        example.com/common: docs
+      serviceAnnotations:
+        example.com/site: docs
+    asserts:
+      - equal:
+          path: metadata.name
+          value: site-skills-ostendorf-cloud-metrics
+      - equal:
+          path: metadata.annotations
+          value: {example.com/common: docs}
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/component: docs
+            app.kubernetes.io/instance: site
+            app.kubernetes.io/name: skills-ostendorf-cloud
+      - equal:
+          path: spec.ports
+          value:
+            - {name: metrics, port: 9091, targetPort: metrics, protocol: TCP}
+  - it: reserves space for the metrics suffix and trims a trailing hyphen
+    template: service-metrics.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcd-long
+    asserts:
+      - equal:
+          path: metadata.name
+          value: abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcd-metrics
+  - it: rejects a metrics Service name that matches the site Service name
+    template: service-metrics.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-metrics
+    asserts:
+      - failedTemplate:
+          errorMessage: "The site and metrics Services have the same name. Choose a different fullnameOverride."

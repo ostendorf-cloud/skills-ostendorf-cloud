@@ -35,7 +35,12 @@ httpRouteParentRefs:
     namespace: infra
 httpRouteAnnotations:
   example.com/route: docs
+metricsEnabled: true
 networkPolicyEnabled: true
+networkPolicyMetricsFrom:
+  - namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: monitoring
 networkPolicyIngressFrom:
   - namespaceSelector:
       matchLabels:

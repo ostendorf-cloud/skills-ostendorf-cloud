@@ -1,0 +1,27 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- if .Values.metricsEnabled }}
+{{- $siteName := include "skills-ostendorf-cloud.fullname" . }}
+{{- $metricsName := printf "%s-metrics" ($siteName | trunc 55 | trimSuffix "-") }}
+{{- if eq $metricsName $siteName }}
+{{- fail "The site and metrics Services have the same name. Choose a different fullnameOverride." }}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $metricsName }}
+  labels:
+    {{- include "skills-ostendorf-cloud.labels" (dict "root" .) | nindent 4 }}
+  {{- with include "skills-ostendorf-cloud.annotations" (dict "root" .) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "skills-ostendorf-cloud.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: 9091
+      targetPort: metrics
+      protocol: TCP
+{{- end }}

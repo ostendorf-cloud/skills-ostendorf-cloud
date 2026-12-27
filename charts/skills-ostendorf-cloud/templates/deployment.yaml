@@ -49,6 +49,11 @@ spec:
             - name: http
               containerPort: 3000
               protocol: TCP
+            {{- if .Values.metricsEnabled }}
+            - name: metrics
+              containerPort: 9091
+              protocol: TCP
+            {{- end }}
           env:
             {{- include "skills-ostendorf-cloud.containerEnv" . | nindent 12 }}
           {{- if gt (int .Values.shutdownDrainSeconds) 0 }}

@@ -33,4 +33,11 @@ spec:
         - podSelector:
             matchLabels:
               {{- include "skills-ostendorf-cloud.testSelectorLabels" . | nindent 14 }}
+    {{- if and .Values.metricsEnabled .Values.networkPolicyMetricsFrom }}
+    - ports:
+        - port: metrics
+          protocol: TCP
+      from:
+        {{- toYaml .Values.networkPolicyMetricsFrom | nindent 8 }}
+    {{- end }}
 {{- end }}
