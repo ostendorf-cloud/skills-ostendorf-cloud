@@ -98,3 +98,52 @@ tests:
       - equal:
           path: metadata.name
           value: docs-example-skills-ostendorf-cloud
+  - it: publishes only HTTP through NodePort
+    values:
+      - ../ci/host-values.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: site
+      serviceType: NodePort
+    asserts:
+      - equal:
+          path: spec.type
+          value: NodePort
+        template: service.yaml
+      - &sitePorts
+        equal:
+          path: spec.ports
+          value:
+            - {name: http, port: 3000, targetPort: http, protocol: TCP}
+        template: service.yaml
+      - &internalMetrics
+        equal:
+          path: spec.type
+          value: ClusterIP
+        template: service-metrics.yaml
+      - &ingressBackend
+        equal:
+          path: spec.rules[0].http.paths[0].backend.service
+          value: {name: site, port: {name: http}}
+        template: ingress.yaml
+      - &routeBackend
+        equal:
+          path: spec.rules[0].backendRefs
+          value: [{name: site, port: 3000}]
+        template: httproute.yaml
+  - it: publishes only HTTP through LoadBalancer
+    values:
+      - ../ci/host-values.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: site
+      serviceType: LoadBalancer
+    asserts:
+      - equal:
+          path: spec.type
+          value: LoadBalancer
+        template: service.yaml
+      - *sitePorts
+      - *internalMetrics
+      - *ingressBackend
+      - *routeBackend

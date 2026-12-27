@@ -131,7 +131,7 @@ seccompProfile:
 
 {{/* The variables the chart sets itself. extraEnv may not name one of them. */}}
 {{- define "skills-ostendorf-cloud.ownedEnv" -}}
-STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL
+STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_METRICS_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL
 {{- end }}
 
 {{/* Fails when extraEnv names a variable that the chart owns, any other setting of the server
@@ -150,6 +150,10 @@ allowed unless the chart sets it. Argument: the list. */}}
 {{- define "skills-ostendorf-cloud.containerEnv" -}}
 - name: STATIC_SERVER_LISTEN_ADDR
   value: ":3000"
+{{- if .Values.metricsEnabled }}
+- name: STATIC_SERVER_METRICS_LISTEN_ADDR
+  value: "0.0.0.0:9091"
+{{- end }}
 {{- with include "skills-ostendorf-cloud.publicUrl" . }}
 - name: STATIC_SERVER_PUBLIC_URL
   value: {{ . | quote }}

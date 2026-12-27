@@ -144,6 +144,15 @@
     "httpRouteAnnotations": {
       "type": "object"
     },
+    "metricsEnabled": {
+      "type": "boolean"
+    },
+    "networkPolicyMetricsFrom": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
     "networkPolicyEnabled": {
       "type": "boolean"
     },

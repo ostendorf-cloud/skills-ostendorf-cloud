@@ -1,0 +1,22 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- if .Values.metricsEnabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "skills-ostendorf-cloud.fullname" . | trunc 55 | trimSuffix "-" }}-metrics
+  labels:
+    {{- include "skills-ostendorf-cloud.labels" (dict "root" .) | nindent 4 }}
+  {{- with include "skills-ostendorf-cloud.annotations" (dict "root" .) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "skills-ostendorf-cloud.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: 9091
+      targetPort: metrics
+      protocol: TCP
+{{- end }}

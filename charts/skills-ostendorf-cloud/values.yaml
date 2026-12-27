@@ -28,10 +28,13 @@ serviceAccountCreate: true
 serviceAccountName: ""
 # -- Annotations of the ServiceAccount.
 serviceAccountAnnotations: {}
-# -- Type of the Service.
+# -- Type of the site Service.
 serviceType: ClusterIP
-# -- Annotations of the Service.
+# -- Annotations of the site Service.
 serviceAnnotations: {}
+
+# -- Serve Prometheus metrics at `/metrics` on port 9091 of the ClusterIP Service `<fullname>-metrics`. The chart limits the base name to 55 characters and removes a trailing hyphen. It creates no external metrics route. Without an enforced ingress policy, any client that can reach the listener can scrape it without authentication.
+metricsEnabled: false
 
 testImage:
   # -- Repository of the image of `helm test`, a small image with `curl`. The test pod requests the Service with it.
@@ -75,6 +78,8 @@ httpRouteAnnotations: {}
 networkPolicyEnabled: false
 # -- `from` entries for the site port. Empty allows every source.
 networkPolicyIngressFrom: []
+# -- When `networkPolicyEnabled` and `metricsEnabled` are true, allow these peers to scrape metrics. For example, `[{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}}]` allows collectors in the monitoring namespace. An empty list grants no metrics access through this policy.
+networkPolicyMetricsFrom: []
 
 # -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. Turn it off only when your platform needs other settings, for example a user that it assigns. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
 hardeningEnabled: true
