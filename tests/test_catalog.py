@@ -57,6 +57,32 @@ class Catalog(unittest.TestCase):
             self.assertIn("/skills-ostendorf-cloud:alpha", text)
             self.assertIn("/blob/main/skills/alpha/SKILL.md", text)
 
+    def test_only_the_owning_skill_includes_references_in_filename_order(self) -> None:
+        catalog.write(self.root)
+        folders = ("docs/02.catalog", "docs/de/02.catalog")
+        alpha = [self.read(f"{folder}/01.alpha.md") for folder in folders]
+        beta = [self.read(f"{folder}/02.beta.md") for folder in folders]
+        refs = self.root / "skills/alpha/references"
+        refs.mkdir()
+        (refs / "b.md").write_text("## Apple\n\n- Second.\n", encoding="utf-8")
+        (refs / "a.md").write_text("## Pear\n\n- First.\n", encoding="utf-8")
+        catalog.write(self.root)
+        for index, folder in enumerate(folders):
+            self.assertEqual(
+                self.read(f"{folder}/01.alpha.md"),
+                alpha[index] + "\n## Pear\n\n- First.\n\n## Apple\n\n- Second.\n",
+            )
+            self.assertEqual(self.read(f"{folder}/02.beta.md"), beta[index])
+
+        (refs / "a.md").write_text("## Pear\n\n- Changed.\n", encoding="utf-8")
+        self.assertCountEqual(
+            catalog.check(self.root),
+            [
+                f"{folder}/01.alpha.md: differs from the skills, run: task catalog"
+                for folder in folders
+            ],
+        )
+
     def test_a_description_with_a_colon_and_quotes_is_quoted(self) -> None:
         catalog.write(self.root)
         line = self.read("docs/02.catalog/01.alpha.md").splitlines()[2]
