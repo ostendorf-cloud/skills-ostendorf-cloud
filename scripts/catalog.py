@@ -99,7 +99,12 @@ def read_skills(root: Path) -> list[Skill]:
     for file in skill_files(root):
         text = file.read_text(encoding="utf-8")
         description = frontmatter(text).get("description", "")
-        skills.append(Skill(name=file.parent.name, description=description, body=body(text)))
+        sections = [body(text)]
+        for reference in sorted(file.parent.glob("references/*.md")):
+            sections.append(reference.read_text(encoding="utf-8").strip("\n"))
+        skills.append(
+            Skill(name=file.parent.name, description=description, body="\n\n".join(sections))
+        )
     if not skills:
         raise ValueError("no skill found under skills/<name>/SKILL.md")
     return sorted(skills, key=lambda skill: skill.name)

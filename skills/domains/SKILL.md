@@ -35,9 +35,4 @@ Adds to `cloudflare`, `website` and `landing-page` of the plugin `ostendorf-clou
 - A purely internal service: only in the router, with a publicly trusted certificate.
 - Exception to one place: a service with such uploads may also be reached directly at home.
 
-## Mail
-
-- Every domain has an MX record to the owner's mail server, also a domain without a site.
-- Every domain has a wildcard alias to the owner's personal mailbox. Its address is not in a public repository.
-- Extra mailboxes only where the owner wants them.
-- A site that sends mail uses `no-reply@<domain of the app>`. SMTP settings and the name of the sender: skill `go`.
+Read `references/mail.md` for every domain, including one without a site, for mail records or mailboxes, and for sites that send mail.
