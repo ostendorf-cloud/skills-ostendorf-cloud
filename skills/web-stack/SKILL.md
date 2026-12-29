@@ -9,7 +9,7 @@ license: Apache-2.0
 Adds to `web-app`, `ui-components`, `container-images`, `nuxt`, `website`, `duxt`, `landing-page` and `statistics` of the plugin `ostendorf-cloud-skills`.
 
 - The shared UI library of every web app is `ui`.
-- Give menus, selects, and lists for choosing an option a search field when they have more than 10 entries. Use `CustomSelect` from `ui`, which enables search automatically above 10 options.
+- When a choice menu, select, or list has more than 10 entries, give it a search field. Use `CustomSelect` from `ui` to enable search automatically.
 - A page of a web app has one of two widths, both left-aligned: full for lists and charts, 48rem for reading and forms.
 - Static frontends run on `static-server`.
 - Every website collects statistics. This wins over a ban on tracking in `website` and `duxt`.
@@ -17,16 +17,7 @@ Adds to `web-app`, `ui-components`, `container-images`, `nuxt`, `website`, `duxt
 - Every site and web app has its own imprint and privacy page, built from `CustomLegalPage`, `CustomLegalOperator` and the `Legal*` blocks of `ui`. How: `docs/using-in-an-app.md` of `ui`, section "Shared parts of a site".
 - `imprint_url` and `privacy_url` point to these pages. A product that has none yet keeps the addresses of the central legal site.
 
-## Product landing pages
-
-- Where supported, show Compose with a Docker/Podman switch and Helm.
-- Commands must start the product from a fresh clone with the standard tools alone.
-- Never mention mise or `task` anywhere on the page.
-- Sell real features without false claims or overpromises.
-- Use a headline and a picture of the real product.
-- Keep tiles to a few words. Fragments are fine.
-- Omit disclaimer headings and sections, lists of missing capabilities and remarks that nobody has reviewed it.
-- Use at most one plain sentence about limits, linked to the docs.
+When creating or editing a product landing page, read `references/landing-pages.md`.
 
 ## Never
 
