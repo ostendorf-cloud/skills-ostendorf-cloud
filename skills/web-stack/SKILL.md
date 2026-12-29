@@ -6,11 +6,12 @@ license: Apache-2.0
 
 # web-stack
 
-Adds to `web-app`, `ui-components`, `container-images`, `nuxt`, `website`, `duxt`, `landing-page` and `statistics` of the plugin `ostendorf-cloud-skills`.
+Adds to `web-app`, `web-design`, `ui-components`, `container-images`, `nuxt`, `website`, `duxt`, `landing-page` and `statistics` of the plugin `ostendorf-cloud-skills`.
 
 - The shared UI library of every web app is `ui`.
 - When a choice menu, select, or list has more than 10 entries, give it a search field. Use `CustomSelect` from `ui` to enable search automatically.
-- A page of a web app has one of two widths, both left-aligned: full for lists and charts, 48rem for reading and forms.
+- Follow “Web apps” in `web-design` for adaptive page widths and for placing source documents beside fields during transcription.
+- Follow “Check” in `web-design` for screenshot review on wide screens.
 - Static frontends run on `static-server`.
 - Every website collects statistics. This wins over a ban on tracking in `website` and `duxt`.
 - How they are wired is in `statistics`. The tool is not chosen yet: ask the owner.
