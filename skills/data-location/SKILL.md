@@ -16,6 +16,8 @@ license: Apache-2.0
 ## Backups
 
 - Everything has a backup at two places.
+- A backup at a provider, also at Hetzner, is encrypted where the tool allows it. A backup that
+  cannot be encrypted is named as an exception, with the reason.
 - A service at home: on the NAS, which copies to the Storage Box at Hetzner.
 - A service at Hetzner: in a bucket there and on the NAS.
 
