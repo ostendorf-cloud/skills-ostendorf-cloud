@@ -18,7 +18,7 @@ Adds to `web-app`, `web-design`, `ui-components`, `container-images`, `nuxt`, `w
 - Every site and web app has its own imprint and privacy page, built from `CustomLegalPage`, `CustomLegalOperator` and the `Legal*` blocks of `ui`. How: `docs/using-in-an-app.md` of `ui`, section "Shared parts of a site".
 - `imprint_url` and `privacy_url` point to these pages. A product that has none yet keeps the addresses of the central legal site.
 
-Before planning, building or reviewing a page or a visible change of a web app, read `references/app-look.md`.
+Before planning, building or reviewing a visible change of a web app, use `app-design`.
 
 When creating or editing a product landing page, read `references/landing-pages.md`.
 

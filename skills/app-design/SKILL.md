@@ -1,0 +1,54 @@
+---
+name: app-design
+description: "The look of the owner's web apps, and the draft the owner accepts before anything visible is built. Use when planning, drafting, building or reviewing a page or any visible change of a web app. Not for landing pages and documentation."
+license: Apache-2.0
+---
+
+# app-design
+
+Adds to `web-app`, `web-design` and `ui-components` of the plugin `ostendorf-cloud-skills` and to `web-stack`. For every web app, not for landing pages and documentation.
+
+The HTML files in `drafts/` are accepted drafts with invented data. Open the closest one in a browser before you start. Build with the parts of `ui`, never copy the markup of a draft.
+
+## Draft first
+
+1. Every visible change starts with a draft: a picture of the page, on a computer and a phone, with invented data.
+2. The owner accepts the draft before anyone builds. Nobody else can accept it, neither an agent nor a reviewer.
+3. The task names the accepted draft, so the implementer and the reviewer both work with it.
+4. The implementer opens the draft first and puts pictures of the finished page beside it into the pull request, light and dark. A deviation is named there with its reason.
+5. The reviewer opens the draft and compares it with the pictures. A deviation that is not named is a finding.
+
+No accepted draft in the task: stop and ask the owner. Repairing a fault without a new look needs none.
+
+## A page
+
+- Title and one short sentence at the left, the main action at the right.
+- The most important figures come first, in one strip of up to four.
+- Use the width: tiles and groups stand side by side, and lists keep columns. Do not stack everything in one column.
+- Settings that people rarely change, such as grouping and sorting, go into one menu button at the top right, not into a bar.
+- Explain in a few words. Longer text goes behind a link or into the documentation. Never show the same text twice, an internal ID, a raw address or a technical value that nobody can act on.
+
+## Color
+
+- Every account, bank, contract, service or category has a mark: its logo, otherwise a colored tile with an icon or two letters. The same thing has the same color on every page.
+- The color of the product stays for the main action, a chosen item and good states. Income is green, a fault red. Color is never the only sign.
+
+## Rows and tiles
+
+- Things of one kind use one component. They look the same and open the same way, also when one is income and the other an expense, or when they come from different features.
+- A click on a row or a tile opens its details in a panel at the side. Editing, documents and deleting are there, not in the row.
+- A row has buttons only when it asks for a decision, such as accepting a suggestion, or when a fault needs one click.
+- A thing stands on a page once.
+- Connections to other services are tiles: mark, name, state, last sync. Services to add are tiles below them.
+- On and off is a switch. One of a few choices with an explanation is a set of tiles.
+
+## Accepted drafts
+
+All from Cashflut, accepted on 30 December 2026.
+
+| File | Shows |
+|---|---|
+| `connections.html`, `connection-open.html` | tiles for connections, panel with a switch for each account |
+| `recurring.html`, `recurring-open.html` | figures, suggestions, equal rows for income and expenses, panel with details |
+| `accounts.html`, `accounts-edit.html` | groups side by side, the menu for grouping, editing an arrangement |
+| `ai-settings.html` | a switch, a choice of two tiles, a short overview instead of long text |
