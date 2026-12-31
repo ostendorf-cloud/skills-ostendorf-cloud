@@ -25,6 +25,7 @@ No accepted draft in the task: stop and ask the owner. Repairing a fault without
 - Title and one short sentence at the left, the main action at the right.
 - The most important figures come first, in one strip of up to four.
 - Use the width: tiles and groups stand side by side, and lists keep columns. Do not stack everything in one column.
+- On a wide screen there are more tiles in a row. A list row is never stretched until its name and its switch stand far apart.
 - Settings that people rarely change, such as grouping and sorting, go into one menu button at the top right, not into a bar.
 - Explain in a few words. Longer text goes behind a link or into the documentation. Never show the same text twice, an internal ID, a raw address or a technical value that nobody can act on.
 
@@ -51,12 +52,13 @@ No accepted draft in the task: stop and ask the owner. Repairing a fault without
 - A click on a row or a tile opens its details in a panel at the side. Editing, documents and deleting are there, not in the row.
 - A row has buttons only when it asks for a decision, such as accepting a suggestion, or when a fault needs one click.
 - A thing stands on a page once.
+- Buttons that stand together have the same height, width and colors, also those of sign-in providers. Only the main action has the color of the product. Every provider shows its own logo.
 - Connections to other services are tiles: mark, name, state, last sync. Services to add are tiles below them.
 - On and off is a switch. One of a few choices with an explanation is a set of tiles.
 
 ## Accepted drafts
 
-All from Cashflut, accepted on 30 December 2026.
+From Cashflut, accepted on 30 December 2026.
 
 | File | Shows |
 |---|---|
@@ -73,3 +75,12 @@ All from Cashflut, accepted on 30 December 2026.
 | `account.html` | the account page of every app and the menu at the name |
 | `email.html` | the layout of every email an app sends: head in the color of the app, facts as a small table, one button |
 | `ai-settings.html` | a switch, a choice of two tiles, a short overview instead of long text |
+
+The sign-in page of every app and the pages of Calbridge, accepted on 31 December 2026. `sign-in` is drawn with the colors of Calbridge, every app uses its own.
+
+| Draft | Page |
+|---|---|
+| `sign-in` | Sign-in with password, passkey, email link and providers |
+| `calbridge-calendars`, `calbridge-calendars-open` | Connected calendar accounts as tiles, one opened at the side |
+| `calbridge-connections`, `calbridge-connections-open` | Connections between calendars, one opened at the side |
+| `calbridge-shares` | Shares, one tile for each person |
