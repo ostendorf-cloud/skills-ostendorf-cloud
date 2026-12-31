@@ -27,7 +27,7 @@ No accepted draft in the task: stop and ask the owner. Repairing a fault without
 - Title and one short sentence at the left, the main action at the right.
 - The most important figures come first, in one strip of up to four.
 - Use the width: tiles and groups stand side by side, and lists keep columns. Do not stack everything in one column.
-- On a wide screen every page is at most 1280 pixels wide and stands in the middle of the space beside the navigation, settings at most 1040. Tiles fill this width with more in a row. A list row is never stretched until its name and its switch stand far apart.
+- On a wide screen every page is at most 1280 pixels wide and stands in the middle of the space beside the navigation, settings at most 880. Tiles fill this width with more in a row. A list row is never stretched until its name and its switch stand far apart.
 - Compare every page with its draft at 390, 1440 and 2560 pixels, also pages whose content did not change.
 - Settings that people rarely change, such as grouping and sorting, go into one menu button at the top right, not into a bar.
 - Explain in a few words. Longer text goes behind a link or into the documentation. Never show the same text twice, an internal ID, a raw address or a technical value that nobody can act on.
@@ -74,14 +74,14 @@ From Cashflut, accepted on 30 December 2026.
 | `budgets.html`, `goals.html` | tiles with progress |
 | `household.html` | people, shares, shared accounts, the short menu |
 | `household-shares.html`, `household-person.html` | panels to change the shares and one person |
-| `settings.html` | settings of an app on a wide screen: menu beside groups of switches |
+| `settings.html` | settings of an app: the areas as tabs at the top, then groups of switches |
 | `transactions-wide.html` | the width of a page on a wide screen |
 | `household-share.html` | choice how the household counts for a person, contracts of the person and of the household |
 | `categories.html`, `category-open.html` | categories with a color and an icon, panel to choose them |
 | `account.html` | the account page of every app and the menu at the name |
 | `email.html` | the layout of every email an app sends: head in the color of the app, facts as a small table, one button |
 | `keycloak-sign-in.html` | the sign-in page of accounts.ostendorf.cloud, in dark and light |
-| `ai-settings.html` | a switch, a choice of two tiles, a short overview instead of long text |
+| `ai-settings.html`, `ai-settings-household.html` | on or off, what the model gets, choice of the model with its facts in the tile, automatic categories with a slider |
 
 The sign-in page of every app and the pages of Calbridge, accepted on 31 December 2026. `sign-in` is drawn with the colors of Calbridge, every app uses its own.
 
