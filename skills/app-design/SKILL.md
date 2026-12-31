@@ -81,6 +81,7 @@ From Cashflut, accepted on 30 December 2026.
 | `account.html` | the account page of every app and the menu at the name |
 | `email.html` | the layout of every email an app sends: head in the color of the app, facts as a small table, one button |
 | `keycloak-sign-in.html` | the sign-in page of accounts.ostendorf.cloud, in dark and light |
+| `rules.html`, `rule-open.html` | list of rules with conditions as chips and a filter, editor in a side panel with a preview of what changes |
 | `ai-settings.html`, `ai-settings-household.html` | on or off, what the model gets, choice of the model with its facts in the tile, automatic categories with a slider |
 
 The sign-in page of every app and the pages of Calbridge, accepted on 31 December 2026. `sign-in` is drawn with the colors of Calbridge, every app uses its own.
