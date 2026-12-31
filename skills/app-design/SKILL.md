@@ -27,7 +27,8 @@ No accepted draft in the task: stop and ask the owner. Repairing a fault without
 - Title and one short sentence at the left, the main action at the right.
 - The most important figures come first, in one strip of up to four.
 - Use the width: tiles and groups stand side by side, and lists keep columns. Do not stack everything in one column.
-- On a wide screen there are more tiles in a row. A list row is never stretched until its name and its switch stand far apart.
+- On a wide screen every page is at most 1280 pixels wide and stands in the middle of the space beside the navigation, settings at most 1040. Tiles fill this width with more in a row. A list row is never stretched until its name and its switch stand far apart.
+- Compare every page with its draft at 390, 1440 and 2560 pixels, also pages whose content did not change.
 - Settings that people rarely change, such as grouping and sorting, go into one menu button at the top right, not into a bar.
 - Explain in a few words. Longer text goes behind a link or into the documentation. Never show the same text twice, an internal ID, a raw address or a technical value that nobody can act on.
 
@@ -65,13 +66,16 @@ From Cashflut, accepted on 30 December 2026.
 | File | Shows |
 |---|---|
 | `connections.html`, `connection-open.html` | tiles for connections, panel with a switch for each account |
-| `recurring.html`, `recurring-open.html` | figures, suggestions, equal rows for income and expenses, panel with details |
+| `recurring.html`, `recurring-open.html` | figures, equal rows for income and expenses, suggestions below them, panel with details |
 | `accounts.html`, `accounts-edit.html` | groups side by side, the menu for grouping, editing an arrangement |
 | `overview.html` | the most important figure, what needs the person, three cards |
 | `transactions.html`, `transaction-open.html` | search and few filters, groups by day, panel for editing |
 | `statistics.html`, `net-worth.html`, `forecast.html` | figures, charts, lists beside them |
 | `budgets.html`, `goals.html` | tiles with progress |
-| `household.html` | people, shares, shared accounts |
+| `household.html` | people, shares, shared accounts, the short menu |
+| `household-shares.html`, `household-person.html` | panels to change the shares and one person |
+| `settings.html` | settings of an app on a wide screen: menu beside groups of switches |
+| `transactions-wide.html` | the width of a page on a wide screen |
 | `household-share.html` | choice how the household counts for a person, contracts of the person and of the household |
 | `categories.html`, `category-open.html` | categories with a color and an icon, panel to choose them |
 | `account.html` | the account page of every app and the menu at the name |
